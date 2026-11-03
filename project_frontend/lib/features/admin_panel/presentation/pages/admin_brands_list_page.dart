@@ -53,8 +53,7 @@ class _AdminBrandsListView extends StatelessWidget {
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: Image.network(brand.imageUrl!, fit: BoxFit.cover))
-                  : const Icon(Icons.branding_watermark,
-                      color: Colors.white54),
+                  : const Icon(Icons.branding_watermark, color: Colors.white54),
             ),
             title: Text(brand.name,
                 style: const TextStyle(
@@ -76,10 +75,12 @@ class _AdminBrandsListView extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.white54),
                   onPressed: () async {
-                    final confirmar =
-                        await confirmDeleteDialog(context, title: 'Excluir Marca?');
+                    final confirmar = await confirmDeleteDialog(context,
+                        title: 'Excluir Marca?');
                     if (confirmar && context.mounted) {
-                      await context.read<AdminBrandProvider>().deleteBrand(brand.id);
+                      await context
+                          .read<AdminBrandProvider>()
+                          .deleteBrand(brand.id);
                     }
                   },
                 ),

@@ -192,8 +192,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                 child: Padding(
                                   padding: const EdgeInsets.all(24.0),
                                   child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       const Icon(Icons.wifi_off_rounded,
                                           color: Colors.white38, size: 40),
@@ -205,10 +204,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                       ),
                                       const SizedBox(height: 16),
                                       TextButton(
-                                        onPressed:
-                                            provider.fetchAppointments,
-                                        child:
-                                            const Text('Tentar novamente'),
+                                        onPressed: provider.fetchAppointments,
+                                        child: const Text('Tentar novamente'),
                                       ),
                                     ],
                                   ),
@@ -249,9 +246,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         selected.month == today.month &&
         selected.day == today.day;
 
-    final label = isToday
-        ? 'Hoje'
-        : DateFormat('dd/MM/yyyy').format(selected);
+    final label = isToday ? 'Hoje' : DateFormat('dd/MM/yyyy').format(selected);
 
     return Material(
       color: AppTheme.cardBackground,
@@ -332,6 +327,22 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return AppTheme.warningYellow;
   }
 
+  String _statusLabel(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'Pendente';
+      case 'confirmed':
+        return 'Confirmado';
+      case 'cancelled':
+      case 'canceled':
+        return 'Cancelado';
+      case 'completed':
+        return 'Concluído';
+      default:
+        return status;
+    }
+  }
+
   Color _statusTextColor(String status) {
     final normalized = status.toLowerCase();
     if (normalized.contains('cancel') ||
@@ -364,14 +375,20 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(appointment.vehicle, style: textTheme.titleLarge),
+                    Expanded(
+                      child: Text(appointment.vehicle,
+                          style: textTheme.titleLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                           color: _statusColor(appointment.status),
                           borderRadius: BorderRadius.circular(12)),
-                      child: Text(appointment.status,
+                      child: Text(_statusLabel(appointment.status),
                           style: textTheme.labelLarge?.copyWith(
                               color: _statusTextColor(appointment.status),
                               fontSize: 11)),
@@ -382,6 +399,22 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 Text(
                     'Placa: ${appointment.licensePlate} | Cliente: ${appointment.clientName}',
                     style: textTheme.bodyMedium),
+                if (appointment.scheduledStart != null) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(Icons.access_time_rounded,
+                          size: 14, color: Colors.white.withValues(alpha: 0.5)),
+                      const SizedBox(width: 6),
+                      Text(
+                        DateFormat('HH:mm')
+                            .format(appointment.scheduledStart!.toLocal()),
+                        style: textTheme.bodyMedium?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.7)),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -496,8 +529,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            success ? AppTheme.successGreen : AppTheme.primaryRed,
+        backgroundColor: success ? AppTheme.successGreen : AppTheme.primaryRed,
       ),
     );
   }
@@ -537,8 +569,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     final newDate = await showDatePicker(
       context: context,
       locale: const Locale('pt', 'BR'),
-      initialDate:
-          currentDateTime.isBefore(now) ? now : currentDateTime,
+      initialDate: currentDateTime.isBefore(now) ? now : currentDateTime,
       firstDate: now,
       lastDate: DateTime(now.year + 1),
       builder: pickerTheme,
@@ -563,8 +594,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         .rescheduleAppointment(appointmentId, newDateTime);
 
     if (!context.mounted) return;
-    _showActionResult(
-        context, success, 'Agendamento reagendado com sucesso!');
+    _showActionResult(context, success, 'Agendamento reagendado com sucesso!');
   }
 
   Future<void> _showCancelDialog(
@@ -630,8 +660,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           .cancelAppointment(appointmentId, reason);
 
       if (!context.mounted) return;
-      _showActionResult(
-          context, success, 'Agendamento cancelado com sucesso.');
+      _showActionResult(context, success, 'Agendamento cancelado com sucesso.');
     } finally {
       motivoController.dispose();
     }
@@ -643,8 +672,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.dialogBackground,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Concluir agendamento?',
             style: TextStyle(color: Colors.white)),
         content: Text(
@@ -677,20 +705,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     final appointmentId = _parseAppointmentId(context, appointment);
     if (appointmentId == null) return;
 
-    final success = await context
-        .read<AdminProvider>()
-        .completeAppointment(appointmentId);
+    final success =
+        await context.read<AdminProvider>().completeAppointment(appointmentId);
 
     if (!context.mounted) return;
-    _showActionResult(
-        context, success, 'Agendamento concluído com sucesso.');
+    _showActionResult(context, success, 'Agendamento concluído com sucesso.');
   }
 
   Future<void> _showEditClientDialog(
       BuildContext context, AdminAppointmentModel appointment) async {
     final nomeController = TextEditingController(text: appointment.clientName);
     final telefoneController = TextEditingController(text: appointment.phone);
-    final placaController = TextEditingController(text: appointment.licensePlate);
+    final placaController =
+        TextEditingController(text: appointment.licensePlate);
     final veiculoController = TextEditingController(text: appointment.vehicle);
 
     try {
@@ -737,8 +764,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Salvar',
                   style: TextStyle(
-                      color: AppTheme.primaryRed,
-                      fontWeight: FontWeight.bold)),
+                      color: AppTheme.primaryRed, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -749,14 +775,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       final appointmentId = _parseAppointmentId(context, appointment);
       if (appointmentId == null) return;
 
-      final success =
-          await context.read<AdminProvider>().updateClientData(
-                appointmentId: appointmentId,
-                fullName: nomeController.text.trim(),
-                phone: telefoneController.text.trim(),
-                licensePlate: placaController.text.trim(),
-                vehicleBrandModel: veiculoController.text.trim(),
-              );
+      final success = await context.read<AdminProvider>().updateClientData(
+            appointmentId: appointmentId,
+            fullName: nomeController.text.trim(),
+            phone: telefoneController.text.trim(),
+            licensePlate: placaController.text.trim(),
+            vehicleBrandModel: veiculoController.text.trim(),
+          );
 
       if (!context.mounted) return;
       _showActionResult(
@@ -883,8 +908,8 @@ class _CustomSpeedDialState extends State<CustomSpeedDial>
                 },
                 borderRadius: BorderRadius.circular(28),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
                       color: const Color(0xFF1A1A1A),
                       borderRadius: BorderRadius.circular(28),

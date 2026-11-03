@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -23,9 +25,11 @@ class _AdminShowcasesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AdminShowcaseProvider>();
+    final topInset = MediaQuery.of(context).padding.top + kToolbarHeight;
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -35,56 +39,79 @@ class _AdminShowcasesView extends StatelessWidget {
         ),
         iconTheme: const IconThemeData(color: AppTheme.primaryRed),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Fotos exibidas na seção "Últimos Trabalhos"',
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                ),
-                _SlotBadge(count: provider.showcases.length),
-              ],
+          Positioned(
+            top: -100,
+            right: -80,
+            child: Container(
+              width: 350,
+              height: 350,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.primaryRed.withValues(alpha: 0.15)),
+              child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  child: Container(color: Colors.transparent)),
             ),
           ),
-          if (provider.isLoading && provider.showcases.isEmpty)
-            const Expanded(
-              child: Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryRed),
-              ),
-            )
-          else if (provider.showcases.isEmpty)
-            Expanded(child: _EmptyState(onAdd: () => _addPhoto(context, provider)))
-          else
-            Expanded(
-              child: RefreshIndicator(
-                color: AppTheme.primaryRed,
-                onRefresh: provider.fetchShowcases,
-                child: GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.75,
-                  ),
-                  itemCount: provider.showcases.length,
-                  itemBuilder: (context, index) {
-                    return _ShowcaseCard(
-                      showcase: provider.showcases[index],
-                      onReplace: () =>
-                          _replacePhoto(context, provider.showcases[index], provider),
-                      onDelete: () =>
-                          _confirmDelete(context, provider.showcases[index], provider),
-                    );
-                  },
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: topInset),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Fotos exibidas na seção "Últimos Trabalhos"',
+                      style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    ),
+                    _SlotBadge(count: provider.showcases.length),
+                  ],
                 ),
               ),
-            ),
+              if (provider.isLoading && provider.showcases.isEmpty)
+                const Expanded(
+                  child: Center(
+                    child:
+                        CircularProgressIndicator(color: AppTheme.primaryRed),
+                  ),
+                )
+              else if (provider.showcases.isEmpty)
+                Expanded(
+                    child:
+                        _EmptyState(onAdd: () => _addPhoto(context, provider)))
+              else
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppTheme.primaryRed,
+                    onRefresh: provider.fetchShowcases,
+                    child: GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        childAspectRatio: 0.75,
+                      ),
+                      itemCount: provider.showcases.length,
+                      itemBuilder: (context, index) {
+                        return _ShowcaseCard(
+                          showcase: provider.showcases[index],
+                          onReplace: () => _replacePhoto(
+                              context, provider.showcases[index], provider),
+                          onDelete: () => _confirmDelete(
+                              context, provider.showcases[index], provider),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
       floatingActionButton: provider.canAddMore
@@ -93,9 +120,11 @@ class _AdminShowcasesView extends StatelessWidget {
               icon: const Icon(Icons.add_photo_alternate_outlined,
                   color: Colors.white),
               label: const Text('Adicionar foto',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              onPressed:
-                  provider.isLoading ? null : () => _addPhoto(context, provider),
+                  style: TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
+              onPressed: provider.isLoading
+                  ? null
+                  : () => _addPhoto(context, provider),
             )
           : null,
     );
@@ -122,8 +151,8 @@ class _AdminShowcasesView extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Remover foto?',
-            style: TextStyle(color: Colors.white)),
+        title:
+            const Text('Remover foto?', style: TextStyle(color: Colors.white)),
         content: const Text(
           'A imagem será removida da vitrine e do servidor.',
           style: TextStyle(color: Colors.white54),
@@ -224,14 +253,16 @@ class _EmptyState extends StatelessWidget {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryRed,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12))),
             onPressed: onAdd,
             icon: const Icon(Icons.add_photo_alternate_outlined,
                 color: Colors.white),
             label: const Text('Adicionar primeira foto',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -340,8 +371,7 @@ class _OverlayButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(8),
-            border:
-                Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
           ),
           child: Icon(icon, color: color, size: 18),
         ),

@@ -59,10 +59,10 @@ class _UserManagementViewState extends State<_UserManagementView> {
         builder: (dialogContext) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
             backgroundColor: const Color(0xFF1E1E1E),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
-            title: const Text('Novo Admin',
-                style: TextStyle(color: Colors.white)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title:
+                const Text('Novo Admin', style: TextStyle(color: Colors.white)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -159,8 +159,8 @@ class _UserManagementViewState extends State<_UserManagementView> {
         builder: (dialogContext) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
             backgroundColor: const Color(0xFF1E1E1E),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: const Text('Editar Admin',
                 style: TextStyle(color: Colors.white)),
             content: Column(
@@ -193,8 +193,7 @@ class _UserManagementViewState extends State<_UserManagementView> {
                 Text(
                   'Deixe em branco para não alterar a senha.',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      fontSize: 11),
+                      color: Colors.white.withValues(alpha: 0.3), fontSize: 11),
                 ),
               ],
             ),

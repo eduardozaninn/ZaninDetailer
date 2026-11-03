@@ -430,10 +430,15 @@ class BookingConfirmationStep extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(12))),
                           onPressed: () =>
                               _openWhatsApp(context, cancelMessage),
-                          child: Text("Cancelar",
-                              style: TextStyle(
-                                  color: AppTheme.primaryRed.withValues(alpha: 0.9),
-                                  fontWeight: FontWeight.w600)),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text("Cancelar",
+                                maxLines: 1,
+                                style: TextStyle(
+                                    color: AppTheme.primaryRed
+                                        .withValues(alpha: 0.9),
+                                    fontWeight: FontWeight.w600)),
+                          ),
                         ),
                       ),
                     ),
@@ -477,7 +482,8 @@ class _VehicleSizeTrack extends StatelessWidget {
       builder: (context, constraints) {
         final available = constraints.maxWidth - spacing * (options.length - 1);
         final expandedWidth = available * 0.50;
-        final collapsedWidth = (available - expandedWidth) / (options.length - 1);
+        final collapsedWidth =
+            (available - expandedWidth) / (options.length - 1);
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,59 +565,59 @@ class _VehicleSizeCard extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: isSelected
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
-              children: [
-                AnimatedScale(
-                  duration: const Duration(milliseconds: 340),
-                  curve: Curves.easeOutBack,
-                  scale: isSelected ? 1.15 : 0.85,
-                  child: Opacity(
-                    opacity: isSelected ? 1.0 : 0.6,
-                    child: Text(option.emoji,
-                        style: const TextStyle(fontSize: 30)),
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: isSelected
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                children: [
+                  AnimatedScale(
+                    duration: const Duration(milliseconds: 340),
+                    curve: Curves.easeOutBack,
+                    scale: isSelected ? 1.15 : 0.85,
+                    child: Opacity(
+                      opacity: isSelected ? 1.0 : 0.6,
+                      child: Text(option.emoji,
+                          style: const TextStyle(fontSize: 30)),
+                    ),
                   ),
-                ),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  child: isSelected
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                option.shortLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    child: isSelected
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  option.shortLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                option.surcharge > 0
-                                    ? "+${StringUtils.formatCurrency(option.surcharge)}"
-                                    : "Sem adicional",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.85),
-                                  fontSize: 11,
+                                const SizedBox(height: 2),
+                                Text(
+                                  option.surcharge > 0
+                                      ? "+${StringUtils.formatCurrency(option.surcharge)}"
+                                      : "Sem adicional",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                    fontSize: 11,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ),
             ),
             Positioned(
