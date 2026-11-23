@@ -163,6 +163,7 @@ class AuthService:
                 "email": data.email,
                 "password": data.password,
                 "user_metadata": {"full_name": data.full_name},
+                "app_metadata": {"role": "staff"},
                 "email_confirm": True,
             })
             u = response.user

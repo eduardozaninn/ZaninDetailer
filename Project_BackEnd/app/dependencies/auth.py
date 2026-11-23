@@ -26,6 +26,13 @@ async def get_current_user(
             )
 
         user = response.user
+
+        if (user.app_metadata or {}).get("role") != "staff":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Acesso restrito à equipe.",
+            )
+
         full_name = (user.user_metadata or {}).get("full_name")
 
         return UserResponse(
