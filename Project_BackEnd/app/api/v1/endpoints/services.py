@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.dependencies.auth import AuthenticatedUser
 from app.infra.database import get_db
+from app.models.service import VehicleType
 from app.schemas.service import (
     ServiceCreate,
     ServiceListResponse,
@@ -31,8 +32,9 @@ async def list_services(
     svc: ServiceDep,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    vehicle_type: Annotated[VehicleType | None, Query()] = None,
 ) -> ServiceListResponse:
-    items, total = await svc.list_services(offset=offset, limit=limit)
+    items, total = await svc.list_services(offset=offset, limit=limit, vehicle_type=vehicle_type)
     return ServiceListResponse(
         total=total,
         items=[ServiceResponse.from_orm_with_display(s) for s in items],
@@ -53,9 +55,16 @@ async def create_service(
     price: Annotated[Decimal, Form()],
     duration_minutes: Annotated[int, Form()],
     description: Annotated[str | None, Form()] = None,
+    vehicle_type: Annotated[VehicleType, Form()] = VehicleType.CAR,
     image: Annotated[UploadFile | None, File()] = None,
 ) -> ServiceResponse:
-    data = ServiceCreate(name=name, price=price, duration_minutes=duration_minutes, description=description)
+    data = ServiceCreate(
+        name=name,
+        price=price,
+        duration_minutes=duration_minutes,
+        description=description,
+        vehicle_type=vehicle_type,
+    )
     service = await svc.create_service(data, image)
     return ServiceResponse.from_orm_with_display(service)
 
@@ -69,9 +78,16 @@ async def update_service(
     price: Annotated[Decimal | None, Form()] = None,
     duration_minutes: Annotated[int | None, Form()] = None,
     description: Annotated[str | None, Form()] = None,
+    vehicle_type: Annotated[VehicleType | None, Form()] = None,
     image: Annotated[UploadFile | None, File()] = None,
 ) -> ServiceResponse:
-    data = ServiceUpdate(name=name, price=price, duration_minutes=duration_minutes, description=description)
+    data = ServiceUpdate(
+        name=name,
+        price=price,
+        duration_minutes=duration_minutes,
+        description=description,
+        vehicle_type=vehicle_type,
+    )
     service = await svc.update_service(service_id, data, image)
     return ServiceResponse.from_orm_with_display(service)
 

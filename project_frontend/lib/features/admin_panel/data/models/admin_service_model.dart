@@ -1,3 +1,5 @@
+import '../../../../core/constants/vehicle_type.dart';
+
 class AdminServiceModel {
   final int id;
   final String name;
@@ -6,6 +8,7 @@ class AdminServiceModel {
   final String? description;
   final String? imageUrl;
   final String? durationDisplay;
+  final VehicleType vehicleType;
 
   AdminServiceModel({
     this.id = 0,
@@ -15,6 +18,7 @@ class AdminServiceModel {
     this.description,
     this.imageUrl,
     this.durationDisplay,
+    this.vehicleType = VehicleType.car,
   });
 
   factory AdminServiceModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +30,7 @@ class AdminServiceModel {
       description: json['description'],
       imageUrl: json['image_url'],
       durationDisplay: json['duration_display'],
+      vehicleType: VehicleType.fromApi(json['vehicle_type'] as String?),
     );
   }
 }

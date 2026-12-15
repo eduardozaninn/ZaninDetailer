@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zanin_detailer/core/utils/string_utils.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/vehicle_type.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/vehicle_type_toggle.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/jwt_utils.dart';
 import '../providers/service_selection_provider.dart';
@@ -110,10 +112,42 @@ class _ServiceSelectionContentState extends State<_ServiceSelectionContent> {
     );
   }
 
+  Widget _buildEmptyServices(VehicleType type, TextTheme textTheme) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(24),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppTheme.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            type == VehicleType.car
+                ? Icons.directions_car_rounded
+                : Icons.two_wheeler_rounded,
+            size: 40,
+            color: AppTheme.primaryRed.withValues(alpha: 0.8),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Nenhum serviço de ${type.label.toLowerCase()} disponível no momento.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ServiceSelectionProvider>();
     final textTheme = Theme.of(context).textTheme;
+    final services = provider.services;
 
     return Scaffold(
       body: Stack(
@@ -142,7 +176,7 @@ class _ServiceSelectionContentState extends State<_ServiceSelectionContent> {
                     slivers: [
                       SliverPadding(
                         padding: const EdgeInsets.only(
-                            top: 32, left: 20, right: 20, bottom: 24),
+                            top: 32, left: 20, right: 20, bottom: 16),
                         sliver: SliverToBoxAdapter(
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -165,17 +199,47 @@ class _ServiceSelectionContentState extends State<_ServiceSelectionContent> {
                           ),
                         ),
                       ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                        sliver: SliverToBoxAdapter(
+                          child: VehicleTypeToggle(
+                            selected: provider.selectedVehicleType,
+                            onChanged: provider.selectVehicleType,
+                          ),
+                        ),
+                      ),
                       SliverToBoxAdapter(
-                        child: SizedBox(
-                          height: 280,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            itemCount: provider.services.length,
-                            itemBuilder: (context, index) {
-                              return _buildServiceCard(
-                                  context, provider.services[index], textTheme);
-                            },
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 320),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.04),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          ),
+                          child: SizedBox(
+                            key: ValueKey(provider.selectedVehicleType),
+                            height: 280,
+                            child: services.isEmpty
+                                ? _buildEmptyServices(
+                                    provider.selectedVehicleType, textTheme)
+                                : ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20),
+                                    itemCount: services.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildServiceCard(
+                                          context, services[index], textTheme);
+                                    },
+                                  ),
                           ),
                         ),
                       ),

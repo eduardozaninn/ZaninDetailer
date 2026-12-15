@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/vehicle_type.dart';
+import '../../../../core/widgets/vehicle_type_toggle.dart';
 import '../../../../di/injection_container.dart' as di;
 import '../../data/models/admin_service_model.dart';
 import '../providers/admin_service_provider.dart';
@@ -33,6 +35,7 @@ class _AdminEditServiceView extends StatefulWidget {
 class _AdminEditServiceViewState extends State<_AdminEditServiceView> {
   XFile? _image;
   final ImagePicker _picker = ImagePicker();
+  late VehicleType _vehicleType;
 
   late TextEditingController _nomeController;
   late TextEditingController _precoController;
@@ -43,6 +46,7 @@ class _AdminEditServiceViewState extends State<_AdminEditServiceView> {
   void initState() {
     super.initState();
 
+    _vehicleType = widget.service.vehicleType;
     _nomeController = TextEditingController(text: widget.service.name);
     _precoController =
         TextEditingController(text: widget.service.price.toStringAsFixed(2));
@@ -89,6 +93,7 @@ class _AdminEditServiceViewState extends State<_AdminEditServiceView> {
       name: _nomeController.text.trim(),
       price: _precoController.text.trim().replaceAll(',', '.'),
       durationMinutes: _tempoController.text.trim(),
+      vehicleType: _vehicleType,
       description: _descricaoController.text.trim(),
       image: _image,
     );
@@ -117,6 +122,11 @@ class _AdminEditServiceViewState extends State<_AdminEditServiceView> {
       saveLabel: 'Salvar Alterações',
       onSave: _handleSave,
       children: [
+        VehicleTypeToggle(
+          selected: _vehicleType,
+          onChanged: (type) => setState(() => _vehicleType = type),
+        ),
+        const SizedBox(height: 16),
         AdminCustomInput(hint: 'Nome do Serviço', controller: _nomeController),
         const SizedBox(height: 16),
         AdminCustomInput(

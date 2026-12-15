@@ -4,6 +4,7 @@ import '../../data/models/service_model.dart';
 import '../../domain/repositories/i_booking_repository.dart';
 import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/vehicle_type.dart';
 
 class BookingProvider extends ChangeNotifier {
   final IBookingRepository _repository;
@@ -121,7 +122,9 @@ class BookingProvider extends ChangeNotifier {
         vehicleModel: vehicleController.text.isEmpty
             ? "Não identificado"
             : vehicleController.text.trim(),
-        vehicleSize: _selectedVehicleSize,
+        vehicleSize: service.vehicleType == VehicleType.motorcycle
+            ? VehicleSizes.options.first.value
+            : _selectedVehicleSize,
       );
 
       _isLoading = false;

@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.models.service import VehicleType
+
 
 class ServiceBase(BaseModel):
     name: str = Field(
@@ -26,6 +28,7 @@ class ServiceBase(BaseModel):
         description="Duração em minutos. Ex: 120 = 2h, 90 = 1h30.",
     )
     image_url: str | None = None
+    vehicle_type: VehicleType = Field(default=VehicleType.CAR, examples=["car"])
 
     @field_validator("name")
     @classmethod
@@ -47,6 +50,7 @@ class ServiceUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
     price: Decimal | None = Field(default=None, gt=0, decimal_places=2)
     duration_minutes: int | None = Field(default=None, gt=0, le=1440)
+    vehicle_type: VehicleType | None = None
 
     @field_validator("name")
     @classmethod
@@ -88,7 +92,8 @@ class ServiceResponse(ServiceBase):
             price=service.price,
             duration_minutes=service.duration_minutes,
             duration_display=duration_display,
-            image_url=service.image_url
+            image_url=service.image_url,
+            vehicle_type=service.vehicle_type,
         )
 
 

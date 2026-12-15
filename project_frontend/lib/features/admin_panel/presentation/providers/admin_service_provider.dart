@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/constants/vehicle_type.dart';
 import '../../data/models/admin_service_model.dart';
 import '../../domain/repositories/i_admin_repository.dart';
 
@@ -53,6 +54,7 @@ class AdminServiceProvider extends ChangeNotifier {
     required String name,
     required String price,
     required String durationMinutes,
+    VehicleType vehicleType = VehicleType.car,
     String? description,
     XFile? image,
   }) async {
@@ -73,6 +75,7 @@ class AdminServiceProvider extends ChangeNotifier {
       price: parsedPrice,
       durationMinutes: parsedDuration,
       description: description,
+      vehicleType: vehicleType,
     );
 
     final result = await _repository.createService(newService, image);
@@ -99,6 +102,7 @@ class AdminServiceProvider extends ChangeNotifier {
     required String name,
     required String price,
     required String durationMinutes,
+    VehicleType vehicleType = VehicleType.car,
     String? description,
     XFile? image,
   }) async {
@@ -120,6 +124,7 @@ class AdminServiceProvider extends ChangeNotifier {
       price: parsedPrice,
       durationMinutes: parsedDuration,
       description: description,
+      vehicleType: vehicleType,
     );
 
     final result =

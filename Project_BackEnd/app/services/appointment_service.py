@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.cache import slots_cache
 from app.core.config import settings
-from app.core.pricing import VEHICLE_SIZE_SURCHARGE
+from app.core.pricing import size_surcharge
 from app.infra.google_calendar import (
     create_calendar_event,
     delete_calendar_event,
@@ -154,7 +154,7 @@ class AppointmentService:
 
         client = await self._client_repo.get_or_create(data.client)
 
-        surcharge = VEHICLE_SIZE_SURCHARGE.get(client.vehicle_size, 0)
+        surcharge = size_surcharge(service.vehicle_type, client.vehicle_size)
 
         appointment = await self._repo.create(
             client=client,

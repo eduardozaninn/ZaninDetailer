@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/vehicle_type.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/string_utils.dart';
@@ -90,7 +91,8 @@ class BookingConfirmationStep extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Text("🚗", style: TextStyle(fontSize: 16)),
+                        Text(_isMotorcycle ? "🏍️" : "🚗",
+                            style: const TextStyle(fontSize: 16)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(service.title,
@@ -186,34 +188,40 @@ class BookingConfirmationStep extends StatelessWidget {
                     fontStyle: FontStyle.italic),
               ),
               const SizedBox(height: 12),
-              _buildInputField("Marca e Modelo (Ex: Chevrolet Onix)",
+              _buildInputField(
+                  _isMotorcycle
+                      ? "Marca e Modelo (Ex: Honda CG 160)"
+                      : "Marca e Modelo (Ex: Chevrolet Onix)",
                   provider.vehicleController),
-              const SizedBox(height: 24),
-              Text("Porte do Veículo",
-                  style: textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text(
-                "Selecione o que mais se aproxima do seu carro",
-                style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic),
-              ),
-              const SizedBox(height: 12),
-              _VehicleSizeTrack(
-                selectedValue: provider.selectedVehicleSize,
-                onSelected: provider.selectVehicleSize,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                "Em caso de sujeira pesada (barro, lama incrustada), pode haver "
-                "acréscimo avaliado no local.",
-                style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic),
-              ),
+              // Size and heavy-dirt surcharges only apply to cars.
+              if (!_isMotorcycle) ...[
+                const SizedBox(height: 24),
+                Text("Porte do Veículo",
+                    style: textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(
+                  "Selecione o que mais se aproxima do seu carro",
+                  style: TextStyle(
+                      color: Colors.grey[500],
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic),
+                ),
+                const SizedBox(height: 12),
+                _VehicleSizeTrack(
+                  selectedValue: provider.selectedVehicleSize,
+                  onSelected: provider.selectVehicleSize,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "Em caso de sujeira pesada (barro, lama incrustada), pode haver "
+                  "acréscimo avaliado no local.",
+                  style: TextStyle(
+                      color: Colors.grey[500],
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic),
+                ),
+              ],
               const SizedBox(height: 40),
               Container(
                 width: double.infinity,
@@ -273,7 +281,10 @@ class BookingConfirmationStep extends StatelessWidget {
     );
   }
 
+  bool get _isMotorcycle => service.vehicleType == VehicleType.motorcycle;
+
   double _currentSurcharge(BookingProvider provider) {
+    if (_isMotorcycle) return 0;
     return VehicleSizes.options
         .firstWhere((o) => o.value == provider.selectedVehicleSize,
             orElse: () => VehicleSizes.options.first)

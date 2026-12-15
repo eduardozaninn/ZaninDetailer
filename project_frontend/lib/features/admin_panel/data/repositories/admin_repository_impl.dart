@@ -44,6 +44,7 @@ class AdminRepositoryImpl implements IAdminRepository {
         'price': service.price,
         'duration_minutes': service.durationMinutes,
         'description': service.description ?? '',
+        'vehicle_type': service.vehicleType.apiValue,
       });
 
       await _addImageIfPresent(formData, image);
@@ -65,6 +66,7 @@ class AdminRepositoryImpl implements IAdminRepository {
         'price': service.price,
         'duration_minutes': service.durationMinutes,
         'description': service.description ?? '',
+        'vehicle_type': service.vehicleType.apiValue,
       });
 
       await _addImageIfPresent(formData, image);

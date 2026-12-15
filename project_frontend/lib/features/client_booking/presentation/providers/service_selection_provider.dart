@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fpdart/fpdart.dart';
 import '../../data/models/service_model.dart';
 import '../../domain/repositories/i_booking_repository.dart';
+import '../../../../core/constants/vehicle_type.dart';
 import '../../../../core/error/failures.dart';
 
 class ServiceSelectionProvider extends ChangeNotifier {
@@ -14,7 +15,19 @@ class ServiceSelectionProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   List<ServiceModel> _services = [];
-  List<ServiceModel> get services => _services;
+
+  VehicleType _selectedVehicleType = VehicleType.car;
+  VehicleType get selectedVehicleType => _selectedVehicleType;
+
+  List<ServiceModel> get services => _services
+      .where((service) => service.vehicleType == _selectedVehicleType)
+      .toList();
+
+  void selectVehicleType(VehicleType type) {
+    if (type == _selectedVehicleType) return;
+    _selectedVehicleType = type;
+    notifyListeners();
+  }
 
   List<String> _lastWorks = [];
   List<String> get lastWorks => _lastWorks;

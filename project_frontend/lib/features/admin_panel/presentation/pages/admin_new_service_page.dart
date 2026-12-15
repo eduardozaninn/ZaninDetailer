@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/vehicle_type.dart';
+import '../../../../core/widgets/vehicle_type_toggle.dart';
 import '../../../../di/injection_container.dart' as di;
 import '../providers/admin_service_provider.dart';
 import '../widgets/admin_custom_input.dart';
@@ -30,6 +32,7 @@ class _AdminNewServiceView extends StatefulWidget {
 class _AdminNewServiceViewState extends State<_AdminNewServiceView> {
   XFile? _image;
   final ImagePicker _picker = ImagePicker();
+  VehicleType _vehicleType = VehicleType.car;
 
   final TextEditingController _nomeController = TextEditingController();
   final TextEditingController _precoController = TextEditingController();
@@ -79,6 +82,7 @@ class _AdminNewServiceViewState extends State<_AdminNewServiceView> {
       name: _nomeController.text.trim(),
       price: _precoController.text.trim().replaceAll(',', '.'),
       durationMinutes: _tempoController.text.trim(),
+      vehicleType: _vehicleType,
       description: _descricaoController.text.trim(),
       image: _image,
     );
@@ -111,6 +115,11 @@ class _AdminNewServiceViewState extends State<_AdminNewServiceView> {
       saveLabel: 'Salvar Serviço',
       onSave: _handleSave,
       children: [
+        VehicleTypeToggle(
+          selected: _vehicleType,
+          onChanged: (type) => setState(() => _vehicleType = type),
+        ),
+        const SizedBox(height: 16),
         AdminCustomInput(hint: 'Nome do Serviço', controller: _nomeController),
         const SizedBox(height: 16),
         AdminCustomInput(

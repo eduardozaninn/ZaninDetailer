@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.cache import services_cache
 from app.infra.supabase_storage import delete_image, upload_image
-from app.models.service import Service
+from app.models.service import Service, VehicleType
 from app.repositories.appointment_repository import AppointmentRepository
 from app.repositories.service_repository import ServiceRepository
 from app.schemas.service import ServiceCreate, ServiceUpdate
@@ -23,12 +23,18 @@ class ServiceService:
             )
         return service
 
-    async def list_services(self, offset: int, limit: int) -> tuple[list[Service], int]:
-        key = f"list:{offset}:{limit}"
+    async def list_services(
+        self,
+        offset: int,
+        limit: int,
+        vehicle_type: VehicleType | None = None,
+    ) -> tuple[list[Service], int]:
+        type_key = vehicle_type.value if vehicle_type else "all"
+        key = f"list:{type_key}:{offset}:{limit}"
         cached = await services_cache.get(key)
         if cached is not None:
             return cached
-        result = await self._repo.list_all(offset=offset, limit=limit)
+        result = await self._repo.list_all(offset=offset, limit=limit, vehicle_type=vehicle_type)
         await services_cache.set(key, result)
         return result
 
