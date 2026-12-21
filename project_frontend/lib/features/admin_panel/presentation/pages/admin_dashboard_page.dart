@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../data/models/admin_appointment_model.dart';
 import '../providers/admin_provider.dart';
 import '../widgets/admin_custom_input.dart';
+import '../widgets/open_dates_banner.dart';
 import '../../../../core/router/app_router.dart';
 
 class AdminDashboardPage extends StatefulWidget {
@@ -173,7 +174,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                               textTheme: textTheme)),
                     ],
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 16),
+                  const OpenDatesBanner(),
+                  const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -846,6 +849,12 @@ class _CustomSpeedDialState extends State<CustomSpeedDial>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
+        _buildAnimatedButton(
+          title: "Datas",
+          icon: Icons.event_available_outlined,
+          onTap: () => openDatesScreen(context),
+          index: 4,
+        ),
         _buildAnimatedButton(
           title: "Vitrine",
           icon: Icons.photo_library_outlined,

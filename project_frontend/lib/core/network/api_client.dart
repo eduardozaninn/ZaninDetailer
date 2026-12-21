@@ -10,7 +10,9 @@ class ApiClient {
 
   Completer<bool>? _refreshCompleter;
 
-  static const String baseUrl = 'https://zanindetailer-production.up.railway.app/api/v1/';
+  static const String baseUrl = kDebugMode
+      ? 'http://localhost:8000/api/v1/'
+      : 'https://zanindetailer-production.up.railway.app/api/v1/';
 
   ApiClient({required FlutterSecureStorage storage}) : _storage = storage {
     dio = Dio(BaseOptions(

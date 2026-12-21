@@ -25,6 +25,7 @@ from app.schemas.appointment import (
     AvailableSlot,
     ClientUpdate,
 )
+from app.services.open_date_service import OpenDateService
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,7 @@ class AppointmentService:
         self._repo = AppointmentRepository(session)
         self._client_repo = ClientRepository(session)
         self._service_repo = ServiceRepository(session)
+        self._open_dates = OpenDateService(session)
 
     async def get_available_slots(self, service_id: int, date_str: str) -> tuple[list[AvailableSlot], int]:
         cache_key = f"{date_str}:{service_id}"
@@ -52,16 +54,12 @@ class AppointmentService:
             raise HTTPException(status_code=404, detail="Serviço não encontrado.")
 
         target_date = datetime.strptime(date_str, "%Y-%m-%d")
-        if target_date.weekday() != 5:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Atendimentos apenas aos sábados.",
-            )
+        hour_start, hour_end = await self._open_dates.get_business_hours(target_date.date())
 
         slot_duration = timedelta(minutes=service.duration_minutes + PAUSE_MINUTES)
 
-        day_start = target_date.replace(hour=settings.business_hour_start, minute=0, tzinfo=TZ)
-        day_end   = target_date.replace(hour=settings.business_hour_end,   minute=0, tzinfo=TZ)
+        day_start = target_date.replace(hour=hour_start, minute=0, tzinfo=TZ)
+        day_end   = target_date.replace(hour=hour_end,   minute=0, tzinfo=TZ)
         lunch_start = target_date.replace(hour=LUNCH_START, minute=0, tzinfo=TZ)
         lunch_end   = target_date.replace(hour=LUNCH_END,   minute=0, tzinfo=TZ)
 
@@ -124,21 +122,7 @@ class AppointmentService:
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Não é possível agendar para uma data/hora no passado.",
             )
-        if scheduled_start.weekday() != 5:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Atendimentos apenas aos sábados.",
-            )
-        if scheduled_start.hour < settings.business_hour_start:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Horário de início não pode ser antes das {settings.business_hour_start:02d}h.",
-            )
-        if scheduled_start.hour >= settings.business_hour_end:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Horário de início não pode ser a partir das {settings.business_hour_end:02d}h.",
-            )
+        await self._validate_business_hours(scheduled_start)
         self._validate_not_lunch(scheduled_start)
 
         slot_duration  = timedelta(minutes=service.duration_minutes + PAUSE_MINUTES)
@@ -208,21 +192,7 @@ class AppointmentService:
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Não é possível reagendar para uma data/hora no passado.",
             )
-        if new_start.weekday() != 5:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Atendimentos apenas aos sábados.",
-            )
-        if new_start.hour < settings.business_hour_start:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Horário de início não pode ser antes das {settings.business_hour_start:02d}h.",
-            )
-        if new_start.hour >= settings.business_hour_end:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Horário de início não pode ser a partir das {settings.business_hour_end:02d}h.",
-            )
+        await self._validate_business_hours(new_start)
         self._validate_not_lunch(new_start)
 
         slot_duration = timedelta(minutes=service.duration_minutes + PAUSE_MINUTES)
@@ -354,6 +324,19 @@ class AppointmentService:
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Horário indisponível. Escolha outro horário.",
                 )
+
+    async def _validate_business_hours(self, start: datetime) -> None:
+        hour_start, hour_end = await self._open_dates.get_business_hours(start.date())
+        if start.hour < hour_start:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Horário de início não pode ser antes das {hour_start:02d}h.",
+            )
+        if start.hour >= hour_end:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Horário de início não pode ser a partir das {hour_end:02d}h.",
+            )
 
     @staticmethod
     def _calculate_end(start: datetime, duration: timedelta) -> datetime:

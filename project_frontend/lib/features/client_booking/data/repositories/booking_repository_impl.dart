@@ -3,6 +3,7 @@ import '../../domain/repositories/i_booking_repository.dart';
 import '../../data/models/service_model.dart';
 import '../../data/models/appointment_model.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/models/open_date.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/failure_mapper.dart';
 
@@ -46,6 +47,17 @@ class BookingRepositoryImpl implements IBookingRepository {
     } catch (e) {
       return Left(
           FailureMapper.map(e, fallback: 'Erro ao buscar últimos trabalhos.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<OpenDate>>> getOpenDates() async {
+    try {
+      final response = await _apiClient.dio.get('/open-dates/');
+      return Right(OpenDate.listFromJson(response.data));
+    } catch (e) {
+      return Left(
+          FailureMapper.map(e, fallback: 'Erro ao buscar datas liberadas.'));
     }
   }
 

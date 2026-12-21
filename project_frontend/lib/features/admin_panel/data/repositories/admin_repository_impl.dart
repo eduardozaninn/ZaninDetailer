@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/failure_mapper.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/models/open_date.dart';
 import '../../domain/repositories/i_admin_repository.dart';
 import '../models/admin_service_model.dart';
 import '../models/admin_brand_model.dart';
@@ -216,6 +217,41 @@ class AdminRepositoryImpl implements IAdminRepository {
   Future<Either<Failure, bool>> deleteShowcase(int id) async {
     try {
       await _apiClient.dio.delete('/showcases/$id');
+      return const Right(true);
+    } catch (e) {
+      return Left(FailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<OpenDate>>> getOpenDates() async {
+    try {
+      final response = await _apiClient.dio.get('/open-dates/');
+      return Right(OpenDate.listFromJson(response.data));
+    } catch (e) {
+      return Left(FailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<OpenDate>>> openDates(
+      List<DateTime> days, int startHour, int endHour) async {
+    try {
+      final response = await _apiClient.dio.post('/open-dates/', data: {
+        'dates': days.map(OpenDate.apiDate).toList(),
+        'start_hour': startHour,
+        'end_hour': endHour,
+      });
+      return Right(OpenDate.listFromJson(response.data));
+    } catch (e) {
+      return Left(FailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> closeDate(DateTime day) async {
+    try {
+      await _apiClient.dio.delete('/open-dates/${OpenDate.apiDate(day)}');
       return const Right(true);
     } catch (e) {
       return Left(FailureMapper.map(e));

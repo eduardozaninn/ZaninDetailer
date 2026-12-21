@@ -13,6 +13,9 @@ _FIELD_LABELS = {
     "duration_minutes": "Duração",
     "scheduled_start": "Data/horário",
     "service_id": "Serviço",
+    "dates": "Datas",
+    "start_hour": "Horário de início",
+    "end_hour": "Horário de fim",
     "email": "E-mail",
     "password": "Senha",
 }

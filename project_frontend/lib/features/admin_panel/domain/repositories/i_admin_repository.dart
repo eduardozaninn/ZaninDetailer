@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/models/open_date.dart';
 import '../../data/models/admin_service_model.dart';
 import '../../data/models/admin_appointment_model.dart';
 import '../../data/models/admin_brand_model.dart';
@@ -43,4 +44,9 @@ abstract class IAdminRepository {
   Future<Either<Failure, bool>> createShowcase(XFile image);
   Future<Either<Failure, bool>> updateShowcase(int id, XFile image);
   Future<Either<Failure, bool>> deleteShowcase(int id);
+
+  Future<Either<Failure, List<OpenDate>>> getOpenDates();
+  Future<Either<Failure, List<OpenDate>>> openDates(
+      List<DateTime> days, int startHour, int endHour);
+  Future<Either<Failure, bool>> closeDate(DateTime day);
 }

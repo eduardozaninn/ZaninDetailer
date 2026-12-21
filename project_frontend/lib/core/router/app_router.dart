@@ -21,6 +21,7 @@ import '../../features/admin_panel/presentation/pages/admin_brands_list_page.dar
 import '../../features/admin_panel/presentation/pages/admin_new_brand_page.dart';
 import '../../features/admin_panel/presentation/pages/admin_edit_brand_page.dart';
 import '../../features/admin_panel/presentation/pages/admin_showcases_page.dart';
+import '../../features/admin_panel/presentation/pages/admin_open_dates_page.dart';
 import '../../features/auth/presentation/pages/password_update_page.dart';
 import '../../features/client_booking/presentation/providers/booking_provider.dart';
 import '../../features/admin_panel/presentation/providers/admin_provider.dart';
@@ -46,6 +47,7 @@ class AppRouter {
   static const String adminEditBrand = '/admin/edit-brands';
 
   static const String adminShowcases = '/admin/showcases';
+  static const String adminOpenDates = '/admin/open-dates';
 
   static final router = GoRouter(
     initialLocation: home,
@@ -163,6 +165,10 @@ class AppRouter {
           GoRoute(
             path: 'showcases',
             builder: (context, state) => const AdminShowcasesPage(),
+          ),
+          GoRoute(
+            path: 'open-dates',
+            builder: (context, state) => const AdminOpenDatesPage(),
           ),
         ],
       ),

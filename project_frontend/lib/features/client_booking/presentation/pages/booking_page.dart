@@ -37,20 +37,15 @@ class _BookingPageState extends State<BookingPage> {
     super.dispose();
   }
 
-  List<DateTime> _getUpcomingSaturdays() {
-    List<DateTime> saturdays = [];
-    DateTime date = DateTime.now();
-    while (saturdays.length < 6) {
-      if (date.weekday == DateTime.saturday) saturdays.add(date);
-      date = date.add(const Duration(days: 1));
-    }
-    return saturdays;
-  }
-
   Future<void> _openFullCalendar(
       BuildContext context, BookingProvider provider) async {
     final DateTime now = DateTime.now();
     final DateTime lastDayOfNextMonth = DateTime(now.year, now.month + 2, 0);
+    final calendar = provider.calendar;
+    final DateTime initialDate = calendar.isOpen(provider.selectedDate) &&
+            !provider.selectedDate.isAfter(lastDayOfNextMonth)
+        ? provider.selectedDate
+        : calendar.openDays(now).first;
 
     if (!context.mounted) return;
 
@@ -58,13 +53,10 @@ class _BookingPageState extends State<BookingPage> {
       final DateTime? picked = await showDatePicker(
         context: context,
         locale: const Locale('pt', 'BR'),
-        initialDate: provider.selectedDate.weekday == DateTime.saturday
-            ? provider.selectedDate
-            : _getUpcomingSaturdays().first,
+        initialDate: initialDate,
         firstDate: now,
         lastDate: lastDayOfNextMonth,
-        selectableDayPredicate: (DateTime day) =>
-            day.weekday == DateTime.saturday,
+        selectableDayPredicate: calendar.isOpen,
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
@@ -91,8 +83,9 @@ class _BookingPageState extends State<BookingPage> {
       final DateTime? pickedFallback = await showDatePicker(
         context: context,
         firstDate: now,
-        initialDate: _getUpcomingSaturdays().first,
+        initialDate: initialDate,
         lastDate: lastDayOfNextMonth,
+        selectableDayPredicate: calendar.isOpen,
       );
       if (pickedFallback != null) provider.selectDate(pickedFallback);
     }
@@ -330,7 +323,7 @@ class _BookingPageState extends State<BookingPage> {
 
   Widget _buildHorizontalCalendar(
       BookingProvider provider, TextTheme textTheme) {
-    final List<DateTime> days = _getUpcomingSaturdays();
+    final List<DateTime> days = provider.calendar.openDays(DateTime.now());
     return ListView.builder(
       scrollDirection: Axis.horizontal,
       itemCount: days.length,
@@ -346,7 +339,8 @@ class _BookingPageState extends State<BookingPage> {
               StringUtils.capitalize(DateFormat('E', 'pt_BR').format(date));
         } catch (e) {
           dayNumber = date.day.toString();
-          weekday = index == 0 ? 'Sáb' : 'Sábado';
+          weekday = const ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+              [date.weekday - 1];
         }
 
         return GestureDetector(
